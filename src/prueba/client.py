@@ -63,7 +63,13 @@ class OpenAIClient:
     def call_responses(self, **kwargs):
         try:
             logger.info("Calling Azure OpenAI...")
-            return self.client.responses.create(**kwargs)
+
+            if 'max_output' in kwargs:
+                kwargs['max_tokens'] = kwargs.pop('max_output')
+            if 'max_output_tokens' in kwargs:
+                kwargs['max_tokens'] = kwargs.pop('max_output_tokens')
+                
+            return self.client.chat.completions.create(**kwargs)
         except Exception as e:
             if self._is_rate_limit_error(e):
                 logger.error("[RATE LIMIT] — Error 429 detectado. Reintentando con backoff.")

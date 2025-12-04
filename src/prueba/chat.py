@@ -21,17 +21,24 @@ def chat_completion(system_prompt: str, user_prompt: str) -> dict:
     )
 
     # Build prompt
-    prompt = f"<|system|>\n{system_prompt}\n{schema_instruction}\n<|user|>\n{user_prompt}"
+    #prompt = f"<|system|>\n{system_prompt}\n{schema_instruction}\n<|user|>\n{user_prompt}"
+
+    full_system_msg = f"{system_prompt}\n{schema_instruction}"
+    
+    messages_payload = [
+        {"role": "system", "content": full_system_msg},
+        {"role": "user", "content": user_prompt}
+    ]
 
     # Call API with backoff handled internally
     response = client.call_responses(
         model="gpt-4.1",
-        max_output_tokens=2000,
+        max_output=10000,
         temperature=0.2,
-        input=prompt
+        messages=messages_payload
     )
 
-    raw_text = response.output_text
+    raw_text = response.choices[0].message.content
 
     # Convert to JSON
     try:
