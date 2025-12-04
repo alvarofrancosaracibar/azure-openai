@@ -1,0 +1,79 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "ChatCompletionOutput",
+    "type": "object",
+    "properties": {
+        "title": {
+            "type": "string",
+            "description": "Main title of the response"
+        },
+        "summary": {
+            "type": "string",
+            "description": "Brief summary or overview of the content"
+        },
+        "sections": {
+            "type": "array",
+            "description": "Array of consistent content sections",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "heading": {
+                        "type": "string",
+                        "description": "Section heading/title"
+                    },
+                    "content": {
+                        "type": "string",
+                        "description": "Main text content of the section"
+                    },
+                    "subsections": {
+                        "type": "array",
+                        "description": "Optional subsections with additional details",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "title": {
+                                    "type": "string",
+                                    "description": "Subsection title"
+                                },
+                                "text": {
+                                    "type": "string",
+                                    "description": "Subsection content"
+                                }
+                            },
+                            "required": ["title", "text"],
+                            "additionalProperties": false
+                        }
+                    }
+                },
+                "required": ["heading", "content"],
+                "additionalProperties": false
+            }
+        },
+        "metadata": {
+            "type": "object",
+            "description": "Metadata about the response",
+            "properties": {
+                "tags": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "Tags for categorization"
+                },
+                "category": {
+                    "type": "string",
+                    "description": "Category or classification"
+                }
+            },
+            "required": ["tags", "category"],
+            "additionalProperties": false
+        }
+    },
+    "required": [
+        "title",
+        "summary",
+        "sections",
+        "metadata"
+    ],
+    "additionalProperties": false
+}

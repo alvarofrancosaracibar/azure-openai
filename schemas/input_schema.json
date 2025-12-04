@@ -1,0 +1,20 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "ChatCompletionInput",
+    "type": "object",
+    "properties": {
+        "system_prompt": {
+            "type": "string",
+            "description": "The system-level instruction guiding the assistant's behavior."
+        },
+        "user_prompt": {
+            "type": "string",
+            "description": "The direct input question or request from the user."
+        }
+    },
+    "required": [
+        "system_prompt",
+        "user_prompt"
+    ],
+    "additionalProperties": false
+}
