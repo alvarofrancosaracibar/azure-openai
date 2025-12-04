@@ -13,7 +13,7 @@ console = Console()
 if __name__ == "__main__":
     output = chat_completion(
         "You are a helpful assistant.",
-        "Give me 3 job applications for data scientist following the JSON structure."
+        "Give me 3 job applications fovamos a r data scientist following the JSON structure."
     )
 
     # Convertir a JSON bonito

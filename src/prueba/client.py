@@ -39,6 +39,13 @@ class OpenAIClient:
             azure_endpoint=AZURE_OPENAI_ENDPOINT,
         )
 
+    # Detectar si la excepción es un Rate Limit (HTTP 429)
+    def _is_rate_limit_error(self, exc):
+        try:
+            return getattr(exc, "status_code", None) == 429
+        except:
+            return False
+
     @backoff.on_exception(
         backoff.expo,
         Exception,
@@ -54,8 +61,13 @@ class OpenAIClient:
     )
 
     def call_responses(self, **kwargs):
-        logger.info("Calling Azure OpenAI...")
-        return self.client.responses.create(**kwargs)
+        try:
+            logger.info("Calling Azure OpenAI...")
+            return self.client.responses.create(**kwargs)
+        except Exception as e:
+            if self._is_rate_limit_error(e):
+                logger.error("[RATE LIMIT] — Error 429 detectado. Reintentando con backoff.")
+            raise e
 
     def get_client(self):
         return self.client
