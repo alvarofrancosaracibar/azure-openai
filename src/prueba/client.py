@@ -39,12 +39,6 @@ class OpenAIClient:
             azure_endpoint=AZURE_OPENAI_ENDPOINT,
         )
 
-    # Detectar si la excepción es un Rate Limit (HTTP 429)
-    def _is_rate_limit_error(self, exc):
-        try:
-            return getattr(exc, "status_code", None) == 429
-        except:
-            return False
 
     @backoff.on_exception(
         backoff.expo,
@@ -70,10 +64,18 @@ class OpenAIClient:
                 kwargs['max_tokens'] = kwargs.pop('max_output_tokens')
                 
             return self.client.chat.completions.create(**kwargs)
+        except RateLimitError:
+            # Error de rate limit
+            logger.warning("[RATE LIMIT] Detectado error 429.")
+            raise
+        except InternalServerError:
+            # Error del servidor
+            logger.warning("[SERVER ERROR] Detectado error 500 de Azure.")
+            raise
         except Exception as e:
-            if self._is_rate_limit_error(e):
-                logger.error("[RATE LIMIT] — Error 429 detectado. Reintentando con backoff.")
-            raise e
+            # Culaquier otro error
+            logger.error(f"[GENERAL ERROR] Ocurrió un error: {e}")
+            raise
 
     def get_client(self):
         return self.client
